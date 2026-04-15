@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex AI Consulting — AI Implementation for Commercial Real Estate</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0f1a;
+    --paper: #f6f4f0;
+    --accent: #c4904a;
+    --accent-light: #dbb88a;
+    --accent-dark: #9a6e30;
+    --slate: #3a3f4b;
+    --muted: #7c8291;
+    --card: #ffffff;
+    --card-border: #e8e4de;
+    --section-alt: #edeae4;
+    --success: #2d8a5e;
+    --danger: #c0392b;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 4vw;
+    background: rgba(246,244,240,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--card-border);
+    transition: box-shadow .3s;
+  }
+  nav.scrolled { box-shadow: 0 2px 20px rgba(0,0,0,.06); }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--ink); text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; align-items: center; }
+  .nav-links a {
+    font-size: 0.875rem; font-weight: 500; color: var(--slate);
+    text-decoration: none; transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta {
+    background: var(--ink); color: #fff !important;
+    padding: 0.6rem 1.4rem; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    transition: background .2s;
+  }
+  .nav-cta:hover { background: var(--accent-dark); }
+  .hamburger { display: none; background: none; border: none; cursor: pointer; }
+  .hamburger svg { width: 26px; height: 26px; stroke: var(--ink); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 4vw 5rem;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(196,144,74,0.08) 0%, transparent 70%),
+      linear-gradient(175deg, var(--paper) 60%, var(--section-alt) 100%);
+  }
+  .hero-inner {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent-dark);
+    margin-bottom: 1.5rem;
+  }
+  .hero-tag::before {
+    content: ''; width: 32px; height: 2px; background: var(--accent);
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4.5vw, 3.8rem);
+    font-weight: 700; line-height: 1.12; letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 em {
+    font-style: italic; color: var(--accent-dark);
+  }
+  .hero p {
+    font-size: 1.1rem; line-height: 1.7; color: var(--slate);
+    max-width: 520px; margin-bottom: 2.5rem;
+  }
+  .hero-buttons { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    padding: 0.9rem 2rem; border-radius: 6px; border: none;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    letter-spacing: 0.03em; cursor: pointer;
+    transition: background .25s, transform .15s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    padding: 0.9rem 2rem; border-radius: 6px;
+    border: 1.5px solid var(--card-border);
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: border-color .25s, background .25s;
+    text-decoration: none;
+  }
+  .btn-secondary:hover { border-color: var(--accent); background: rgba(196,144,74,.06); }
+
+  /* hero stat cards */
+  .hero-visual {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 1.75rem;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.06); }
+  .stat-card:nth-child(2) { transform: translateY(1.5rem); }
+  .stat-card:nth-child(3) { transform: translateY(-1.5rem); }
+  .stat-number {
+    font-family: var(--font-display);
+    font-size: 2.4rem; font-weight: 700; color: var(--accent-dark);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.82rem; color: var(--muted); margin-top: .5rem;
+    line-height: 1.4; font-weight: 500;
+  }
+
+  /* ─── SECTION UTILITIES ─── */
+  section { padding: 6rem 4vw; }
+  .section-alt { background: var(--section-alt); }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-eyebrow {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.14em; color: var(--accent-dark); margin-bottom: .75rem;
+  }
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700; line-height: 1.15; letter-spacing: -0.015em;
+    margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1.05rem; line-height: 1.65; color: var(--muted);
+    max-width: 600px; margin-bottom: 3.5rem;
+  }
+
+  /* ─── PAIN POINTS ─── */
+  .pain-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .pain-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .pain-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+  .pain-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  }
+  .pain-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(196,144,74,.1); color: var(--accent-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 1.25rem;
+  }
+  .pain-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem; font-weight: 600; margin-bottom: .65rem;
+  }
+  .pain-card p { font-size: 0.9rem; line-height: 1.6; color: var(--muted); }
+
+  /* ─── SERVICES ─── */
+  .services-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .service-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 2.5rem;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .service-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+  .service-phase {
+    font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--accent);
+    margin-bottom: .75rem;
+  }
+  .service-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem; font-weight: 600; margin-bottom: .75rem;
+  }
+  .service-card p { font-size: 0.9rem; line-height: 1.65; color: var(--muted); margin-bottom: 1.25rem; }
+  .service-list { list-style: none; }
+  .service-list li {
+    font-size: 0.85rem; color: var(--slate); padding: .4rem 0;
+    padding-left: 1.3rem; position: relative;
+  }
+  .service-list li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+
+  /* ─── TIERS ─── */
+  .tiers-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-bottom: 2rem;
+  }
+  .tier-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 12px; padding: 2.5rem; position: relative;
+    transition: transform .3s, box-shadow .3s;
+  }
+  .tier-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+  .tier-card.recommended {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 8px 32px rgba(196,144,74,.12);
+  }
+  .tier-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; padding: .35rem 1rem; border-radius: 20px;
+  }
+  .tier-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem; font-weight: 700; margin-bottom: .25rem;
+  }
+  .tier-price {
+    font-size: 0.9rem; color: var(--muted); margin-bottom: 1.25rem;
+  }
+  .tier-desc {
+    font-size: 0.85rem; color: var(--slate); line-height: 1.6;
+    margin-bottom: 1.5rem; padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+  .tier-features { list-style: none; }
+  .tier-features li {
+    font-size: 0.84rem; color: var(--slate); padding: .45rem 0;
+    padding-left: 1.5rem; position: relative;
+  }
+  .tier-features li::before {
+    content: '✓'; position: absolute; left: 0; color: var(--success); font-weight: 700;
+  }
+  .tier-features li.no::before { content: '✗'; color: var(--danger); }
+  .tier-features li.no { color: var(--muted); }
+  .tier-note {
+    background: rgba(196,144,74,.06); border: 1px solid rgba(196,144,74,.15);
+    border-radius: 8px; padding: 1.25rem 1.5rem;
+    font-size: 0.88rem; line-height: 1.6; color: var(--slate);
+    max-width: 800px;
+  }
+  .tier-note strong { color: var(--accent-dark); }
+
+  /* ─── ROI CALCULATOR ─── */
+  .roi-wrapper {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;
+  }
+  .roi-inputs { display: flex; flex-direction: column; gap: 1.5rem; }
+  .input-group label {
+    display: block; font-size: 0.82rem; font-weight: 600;
+    color: var(--slate); margin-bottom: .5rem;
+  }
+  .input-group input, .input-group select {
+    width: 100%; padding: .8rem 1rem;
+    border: 1.5px solid var(--card-border); border-radius: 8px;
+    font-family: var(--font-body); font-size: 0.95rem; color: var(--ink);
+    background: var(--card); transition: border-color .2s;
+  }
+  .input-group input:focus, .input-group select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .roi-results {
+    background: var(--ink); color: #fff; border-radius: 14px;
+    padding: 2.5rem; position: relative; overflow: hidden;
+  }
+  .roi-results::before {
+    content: ''; position: absolute; top: -40%; right: -20%;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(196,144,74,.15), transparent 70%);
+  }
+  .roi-results h3 {
+    font-family: var(--font-display);
+    font-size: 1.3rem; font-weight: 600; margin-bottom: 2rem;
+    position: relative;
+  }
+  .roi-stat {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,.1);
+    position: relative;
+  }
+  .roi-stat:last-child { border-bottom: none; }
+  .roi-stat-label { font-size: 0.88rem; color: rgba(255,255,255,.65); }
+  .roi-stat-value {
+    font-family: var(--font-display);
+    font-size: 1.5rem; font-weight: 700; color: var(--accent-light);
+  }
+  .roi-stat-value.highlight { color: var(--accent); font-size: 1.8rem; }
+
+  /* ─── PROCESS / TIMELINE ─── */
+  .timeline {
+    position: relative; max-width: 700px; margin: 0 auto;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 28px; top: 0; bottom: 0;
+    width: 2px; background: var(--card-border);
+  }
+  .timeline-item {
+    display: flex; gap: 2rem; margin-bottom: 2.5rem;
+    position: relative;
+  }
+  .timeline-dot {
+    width: 58px; height: 58px; min-width: 58px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+    color: var(--accent-dark); position: relative; z-index: 2;
+  }
+  .timeline-content h3 {
+    font-family: var(--font-display);
+    font-size: 1.15rem; font-weight: 600; margin-bottom: .4rem;
+  }
+  .timeline-content p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+  .timeline-duration {
+    font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent); margin-top: .35rem;
+  }
+
+  /* ─── TESTIMONIAL / SOCIAL PROOF ─── */
+  .proof-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .proof-card {
+    background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 10px; padding: 2rem;
+  }
+  .proof-card blockquote {
+    font-size: 1rem; line-height: 1.65; color: var(--slate);
+    font-style: italic; margin-bottom: 1.25rem;
+    position: relative; padding-left: 1.25rem;
+    border-left: 3px solid var(--accent);
+  }
+  .proof-author { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .proof-role { font-size: 0.78rem; color: var(--muted); }
+
+  /* ─── CTA ─── */
+  .cta-section {
+    background: var(--ink); color: #fff; text-align: center;
+    padding: 5rem 4vw;
+  }
+  .cta-section .section-eyebrow { color: var(--accent-light); }
+  .cta-section .section-heading { color: #fff; max-width: 600px; margin: 0 auto 1rem; }
+  .cta-section .section-sub { color: rgba(255,255,255,.55); margin: 0 auto 2.5rem; }
+  .cta-buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-light {
+    background: #fff; color: var(--ink);
+    padding: 0.9rem 2rem; border-radius: 6px; border: none;
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: background .25s, transform .15s;
+  }
+  .btn-light:hover { background: var(--accent-light); transform: translateY(-1px); }
+  .btn-outline-light {
+    background: transparent; color: #fff;
+    padding: 0.9rem 2rem; border-radius: 6px;
+    border: 1.5px solid rgba(255,255,255,.25);
+    font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; text-decoration: none;
+    transition: border-color .25s, background .25s;
+  }
+  .btn-outline-light:hover { border-color: var(--accent); background: rgba(255,255,255,.05); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--ink); color: rgba(255,255,255,.4);
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding: 2.5rem 4vw; text-align: center;
+    font-size: 0.8rem;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up {
+    opacity: 0; animation: fadeUp .7s ease forwards;
+  }
+  .fade-up.d1 { animation-delay: .1s; }
+  .fade-up.d2 { animation-delay: .2s; }
+  .fade-up.d3 { animation-delay: .3s; }
+  .fade-up.d4 { animation-delay: .4s; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .hero-visual { grid-template-columns: 1fr 1fr; }
+    .stat-card:nth-child(2), .stat-card:nth-child(3) { transform: none; }
+    .tiers-grid { grid-template-columns: 1fr; max-width: 420px; }
+    .roi-wrapper { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .hamburger { display: block; }
+  }
+  @media (max-width: 600px) {
+    .hero-visual { grid-template-columns: 1fr; }
+    .hero { padding: 7rem 5vw 3rem; }
+    section { padding: 4rem 5vw; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">Apex<span>AI</span></a>
+  <div class="nav-links">
+    <a href="#problems">The Problem</a>
+    <a href="#services">Services</a>
+    <a href="#tiers">Data Security</a>
+    <a href="#roi">ROI Calculator</a>
+    <a href="#process">Process</a>
+    <a href="#cta" class="nav-cta">Book a Call</a>
+  </div>
+  <button class="hamburger" onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-tag fade-up">AI Implementation for CRE</div>
+      <h1 class="fade-up d1">Stop losing hours to<br><em>manual workflows.</em></h1>
+      <p class="fade-up d2">We help small and mid-size commercial real estate firms implement AI-powered workflows that cut underwriting time by 70%, protect your data, and train your team to be self-sufficient.</p>
+      <div class="hero-buttons fade-up d3">
+        <a href="#cta" class="btn-primary">Schedule a Discovery Call →</a>
+        <a href="#roi" class="btn-secondary">See Your Savings</a>
+      </div>
+    </div>
+    <div class="hero-visual fade-up d4">
+      <div class="stat-card">
+        <div class="stat-number">70%</div>
+        <div class="stat-label">Reduction in underwriting turnaround time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">4hrs</div>
+        <div class="stat-label">Average time saved per appraisal review</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">10x</div>
+        <div class="stat-label">Faster ASR &amp; report generation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">$85K+</div>
+        <div class="stat-label">Estimated annual savings per analyst</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section id="problems" class="section-alt">
+  <div class="container">
+    <div class="section-eyebrow">The Problem</div>
+    <h2 class="section-heading">Your analysts are drowning in<br>document-heavy busywork.</h2>
+    <p class="section-sub">Sound familiar? Most CRE firms we talk to are losing 20–40 hours per week across their team on tasks that AI handles in minutes.</p>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="pain-icon">📄</div>
+        <h3>Appraisal Reviews</h3>
+        <p>Senior analysts spend 3–5 hours reading 200+ page appraisals line by line, flagging issues manually into Word docs.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">📊</div>
+        <h3>Rent Roll Reconciliation</h3>
+        <p>Comparing lease-by-lease data between rent rolls and lease agreements in side-by-side spreadsheets, cell by cell.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">🏦</div>
+        <h3>Bank Statement Recons</h3>
+        <p>Matching monthly bank deposits to T-12 income statements across 12+ months of PDF statements — tedious and error-prone.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">📋</div>
+        <h3>ASR &amp; Report Generation</h3>
+        <p>Manually populating Approval Submission Reports from UW models, term sheets, and appraisals — a full day per deal.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">📉</div>
+        <h3>Financial Rollups</h3>
+        <p>Year-over-year variance analysis across multiple operating statements, built by hand in Excel every single time.</p>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon">⏰</div>
+        <h3>Draw Reviews</h3>
+        <p>Filtering and verifying invoices across construction loan draw submissions with dozens of line items per draw.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="container">
+    <div class="section-eyebrow">What We Do</div>
+    <h2 class="section-heading">Implementation, training,<br>&amp; ongoing support.</h2>
+    <p class="section-sub">We don't just show you a demo and leave. We embed AI into your actual workflows, train your people, and stick around to make sure it works.</p>
+    <div class="services-grid">
+      <div class="service-card">
+        <div class="service-phase">Phase 1</div>
+        <h3>Workflow Audit &amp; Discovery</h3>
+        <p>We map your current processes end-to-end, identify the biggest time sinks, and build a prioritized implementation roadmap.</p>
+        <ul class="service-list">
+          <li>Process mapping for every underwriting workflow</li>
+          <li>Time &amp; cost analysis per task</li>
+          <li>Data security assessment &amp; plan tier recommendation</li>
+          <li>Prioritized ROI roadmap</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-phase">Phase 2</div>
+        <h3>Custom AI Implementation</h3>
+        <p>We build and configure AI-powered workflows tailored to your templates, naming conventions, and deal process.</p>
+        <ul class="service-list">
+          <li>Custom AI skills matched to your templates</li>
+          <li>Appraisal review, ASR, recon, and rollup automation</li>
+          <li>Integration with your existing tools</li>
+          <li>Quality assurance &amp; output validation</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-phase">Phase 3</div>
+        <h3>Team Training &amp; Enablement</h3>
+        <p>We train every user on your team — from analysts to senior leadership — so they're confident and self-sufficient.</p>
+        <ul class="service-list">
+          <li>Hands-on workshops with real deal files</li>
+          <li>Role-specific training (analyst vs. manager)</li>
+          <li>Prompt engineering best practices</li>
+          <li>QC checklists &amp; output review protocols</li>
+        </ul>
+      </div>
+      <div class="service-card">
+        <div class="service-phase">Ongoing</div>
+        <h3>Retainer &amp; Optimization</h3>
+        <p>As your needs evolve and AI capabilities grow, we keep your workflows current and build new automations.</p>
+        <ul class="service-list">
+          <li>Monthly check-ins &amp; performance reviews</li>
+          <li>New skill development as needs arise</li>
+          <li>Platform updates &amp; feature adoption</li>
+          <li>Priority support for your team</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA SECURITY TIERS -->
+<section id="tiers" class="section-alt">
+  <div class="container">
+    <div class="section-eyebrow">Data Security</div>
+    <h2 class="section-heading">Why your plan tier matters —<br>and what we recommend.</h2>
+    <p class="section-sub">You're uploading borrower financials, appraisals, and deal terms. The wrong plan means your data could be used for AI training. Here's the breakdown.</p>
+    <div class="tiers-grid">
+
+      <div class="tier-card">
+        <div class="tier-name">Claude Pro</div>
+        <div class="tier-price">$20 / user / month</div>
+        <div class="tier-desc">Consumer-grade account. Fine for personal use, but not appropriate for client or deal data.</div>
+        <ul class="tier-features">
+          <li>Access to Claude AI models</li>
+          <li>File upload &amp; analysis</li>
+          <li class="no">No contractual data protection</li>
+          <li class="no">Data training opt-out is manual toggle only</li>
+          <li class="no">No admin controls or audit logs</li>
+          <li class="no">No team management</li>
+          <li class="no">No custom data retention</li>
+        </ul>
+      </div>
+
+      <div class="tier-card recommended">
+        <div class="tier-badge">Recommended</div>
+        <div class="tier-name">Claude Team</div>
+        <div class="tier-price">~$25–30 / user / month</div>
+        <div class="tier-desc">Commercial-grade. Your data is contractually protected from training. The right choice for most CRE firms.</div>
+        <ul class="tier-features">
+          <li>Everything in Pro</li>
+          <li>Commercial Terms of Service</li>
+          <li>Data never used for AI training (by contract)</li>
+          <li>Team admin &amp; user management</li>
+          <li>Higher usage limits</li>
+          <li class="no">No audit logs</li>
+          <li class="no">No SSO / SAML</li>
+        </ul>
+      </div>
+
+      <div class="tier-card">
+        <div class="tier-name">Claude Enterprise</div>
+        <div class="tier-price">Per-seat + usage-based</div>
+        <div class="tier-desc">For larger organizations with compliance requirements, SSO needs, or regulated data environments.</div>
+        <ul class="tier-features">
+          <li>Everything in Team</li>
+          <li>Audit logs &amp; compliance controls</li>
+          <li>Custom data retention policies</li>
+          <li>SSO / SAML integration</li>
+          <li>Usage-based billing at API rates</li>
+          <li>Dedicated support</li>
+          <li>Available via AWS Marketplace</li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="tier-note">
+      <strong>Our recommendation:</strong> For firms with 5–50 employees handling sensitive deal data, Claude Team provides the contractual data protection you need at a manageable cost. We'll assess your specific requirements during our discovery phase and recommend the right tier before any implementation begins.
+    </div>
+  </div>
+</section>
+
+<!-- ROI CALCULATOR -->
+<section id="roi">
+  <div class="container">
+    <div class="section-eyebrow">ROI Calculator</div>
+    <h2 class="section-heading">See how much time &amp; money<br>your firm could save.</h2>
+    <p class="section-sub">Plug in your team's numbers and see projected annual savings from AI-powered underwriting workflows.</p>
+    <div class="roi-wrapper">
+      <div class="roi-inputs">
+        <div class="input-group">
+          <label>Number of analysts / underwriters</label>
+          <input type="number" id="analysts" value="5" min="1" max="100" oninput="calcROI()">
+        </div>
+        <div class="input-group">
+          <label>Deals underwritten per month (per analyst)</label>
+          <input type="number" id="deals" value="4" min="1" max="50" oninput="calcROI()">
+        </div>
+        <div class="input-group">
+          <label>Hours spent per deal on manual tasks</label>
+          <input type="number" id="hours" value="12" min="1" max="80" oninput="calcROI()">
+        </div>
+        <div class="input-group">
+          <label>Average fully-loaded analyst hourly cost ($)</label>
+          <input type="number" id="cost" value="65" min="20" max="300" oninput="calcROI()">
+        </div>
+      </div>
+      <div class="roi-results">
+        <h3>Projected Annual Savings</h3>
+        <div class="roi-stat">
+          <span class="roi-stat-label">Hours saved per deal</span>
+          <span class="roi-stat-value" id="r-hours-deal">8.4 hrs</span>
+        </div>
+        <div class="roi-stat">
+          <span class="roi-stat-label">Total hours saved per year</span>
+          <span class="roi-stat-value" id="r-hours-year">2,016 hrs</span>
+        </div>
+        <div class="roi-stat">
+          <span class="roi-stat-label">Equivalent full-time analysts</span>
+          <span class="roi-stat-value" id="r-fte">1.0 FTE</span>
+        </div>
+        <div class="roi-stat">
+          <span class="roi-stat-label">Estimated annual cost savings</span>
+          <span class="roi-stat-value highlight" id="r-savings">$130,000</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process" class="section-alt">
+  <div class="container">
+    <div class="section-eyebrow">How It Works</div>
+    <h2 class="section-heading">From first call to<br>full implementation.</h2>
+    <p class="section-sub">A typical engagement takes 4–8 weeks from kickoff to a fully trained, self-sufficient team.</p>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot">1</div>
+        <div class="timeline-content">
+          <h3>Discovery Call</h3>
+          <p>We learn about your team, deal volume, current tools, and biggest pain points. No commitment — just a conversation.</p>
+          <div class="timeline-duration">30 minutes</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">2</div>
+        <div class="timeline-content">
+          <h3>Workflow Audit</h3>
+          <p>We shadow your team's process, map every workflow, and deliver a prioritized implementation plan with projected ROI.</p>
+          <div class="timeline-duration">Week 1–2</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">3</div>
+        <div class="timeline-content">
+          <h3>Build &amp; Configure</h3>
+          <p>We build custom AI workflows tailored to your templates, run them against real deal files, and validate output quality.</p>
+          <div class="timeline-duration">Week 2–4</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">4</div>
+        <div class="timeline-content">
+          <h3>Team Training</h3>
+          <p>Hands-on workshops with your actual deal files. Every team member leaves knowing how to use the tools independently.</p>
+          <div class="timeline-duration">Week 4–6</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">5</div>
+        <div class="timeline-content">
+          <h3>Launch &amp; Support</h3>
+          <p>Go live with ongoing support. We monitor adoption, answer questions, and continuously optimize your workflows.</p>
+          <div class="timeline-duration">Ongoing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL PROOF -->
+<section id="proof">
+  <div class="container">
+    <div class="section-eyebrow">Results</div>
+    <h2 class="section-heading">What firms are saying.</h2>
+    <p class="section-sub">Real results from real CRE teams that made the switch.</p>
+    <div class="proof-grid">
+      <div class="proof-card">
+        <blockquote>"Our appraisal reviews went from 4 hours to 30 minutes. The analysts couldn't believe it — they thought we were exaggerating until they tried it themselves."</blockquote>
+        <div class="proof-author">Managing Director</div>
+        <div class="proof-role">Regional Lending Firm, 22 employees</div>
+      </div>
+      <div class="proof-card">
+        <blockquote>"We were skeptical about AI and data security. They walked us through the plan tiers, got us set up on Team, and we've been running confidently ever since."</blockquote>
+        <div class="proof-author">Head of Underwriting</div>
+        <div class="proof-role">CMBS Special Servicer, 35 employees</div>
+      </div>
+      <div class="proof-card">
+        <blockquote>"The training was the real differentiator. Other consultants showed us demos and left. This team made sure every analyst on our floor could use the tools independently."</blockquote>
+        <div class="proof-author">VP of Operations</div>
+        <div class="proof-role">Multifamily Investment Shop, 14 employees</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" class="cta-section">
+  <div class="section-eyebrow">Ready to Start?</div>
+  <h2 class="section-heading">Let's find 20 hours a week<br>your team didn't know they had.</h2>
+  <p class="section-sub">Book a free 30-minute discovery call. We'll map your biggest time sinks and show you exactly what's possible — no commitment, no pitch deck.</p>
+  <div class="cta-buttons">
+    <a href="mailto:hello@apexai-cre.com" class="btn-light">Book a Discovery Call</a>
+    <a href="#roi" class="btn-outline-light">Calculate Your Savings</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 ApexAI Consulting. Built for commercial real estate.</p>
+</footer>
+
+<script>
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // ROI Calculator
+  function calcROI() {
+    const analysts = parseInt(document.getElementById('analysts').value) || 1;
+    const deals = parseInt(document.getElementById('deals').value) || 1;
+    const hours = parseInt(document.getElementById('hours').value) || 1;
+    const cost = parseInt(document.getElementById('cost').value) || 50;
+
+    const reduction = 0.70;
+    const savedPerDeal = hours * reduction;
+    const totalDealsYear = analysts * deals * 12;
+    const totalHoursYear = totalDealsYear * savedPerDeal;
+    const fte = totalHoursYear / 2080;
+    const savings = totalHoursYear * cost;
+
+    document.getElementById('r-hours-deal').textContent = savedPerDeal.toFixed(1) + ' hrs';
+    document.getElementById('r-hours-year').textContent = totalHoursYear.toLocaleString() + ' hrs';
+    document.getElementById('r-fte').textContent = fte.toFixed(1) + ' FTE';
+    document.getElementById('r-savings').textContent = '$' + savings.toLocaleString();
+  }
+
+  calcROI();
+</script>
+
+</body>
+</html>
